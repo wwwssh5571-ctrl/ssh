@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>숨고르길 · 방문간호사·요양보호사·서비스직 이동 숨 고르기 안내</title>
+  <meta name="claude:search" content="방문간호사·요양보호사·서비스직 근무자의 누적 피로와 계단·대기·날씨 부담을 점수로 계산해 이동 행동을 안내하는 시안입니다. 왼쪽 스마트폰 화면에서 점수와 행동 3가지, 현장 사진 확인, 음성 안내를 보고, 오른쪽 분석판에서 귀가 경로 3가지를 비교하고 슬라이더로 상황을 조절합니다. 피로도 계산기, 경로 추천 대시보드와 비슷합니다." />
+  <style>
+    :root {
+      --bg-page: #f2f6f8;
+      --bg-card: #ffffff;
+      --bg-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-sub: #475569;
+      --ink-muted: #64748b;
+
+      --ok-main: #0d9488;
+      --ok-dark: #0f766e;
+      --ok-bg: #f0fdfa;
+      --ok-border: #99f6e4;
+      --ok-chip: #ccfbf1;
+
+      --warn-main: #d97706;
+      --warn-dark: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-chip: #fef3c7;
+
+      --high-main: #e11d48;
+      --high-dark: #be123c;
+      --high-bg: #fff1f2;
+      --high-border: #fecdd3;
+      --high-chip: #ffe4e6;
+
+      --shadow-card: 0 6px 20px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-phone: 0 22px 48px rgba(15, 23, 42, 0.13), 0 6px 16px rgba(15, 23, 42, 0.06);
+      --r-xl: 22px;
+      --r-lg: 16px;
+      --r-md: 12px;
+      --r-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(13, 148, 136, 0.08), transparent 36%),
+        radial-gradient(circle at 92% 10%, rgba(2, 132, 199, 0.07), transparent 38%),
+        var(--bg-page);
+      line-height: 1.5;
+    }
+
+    /* 상단 헤더 & 시나리오 바 */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--ok-main), #0284c7);
+      color: #fff;
+      font-weight: 900;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 16px rgba(13, 148, 136, 0.24);
+      flex-shrink: 0;
+    }
+
+    .brand-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ok-dark);
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-chip);
+      padding: 2px 9px;
+      border-radius: var(--r-pill);
+    }
+
+    .brand-desc {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-sub);
+    }
+
+    .presets {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .presets-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink-sub);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 15px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .preset-btn:hover {
+      color: var(--ink);
+      border-color: #94a3b8;
+      transform: translateY(-1px);
+    }
+
+    .preset-btn.active[data-mode="normal"] {
+      background: var(--ok-main);
+      border-color: var(--ok-main);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+    }
+
+    .preset-btn.active[data-mode="caution"] {
+      background: var(--warn-main);
+      border-color: var(--warn-main);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25);
+    }
+
+    .preset-btn.active[data-mode="urgent"] {
+      background: var(--high-main);
+      border-color: var(--high-main);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25);
+    }
+
+    /* 모바일 탭 바 */
+    .mobile-tabs-box {
+      display: none;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 16px 0;
+    }
+
+    .mobile-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: #e2e8f0;
+    }
+
+    .m-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-sub);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .m-tab.active {
+      background: var(--bg-card);
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 메인 좌우 분할(PC: 약 38% / 약 62%) */
+    .main-grid {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: minmax(340px, 38fr) minmax(0, 62fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* 왼쪽 스마트폰 목업 */
+    .left-col {
+      display: flex;
+      justify-content: center;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 416px;
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 40px;
+      padding: 12px;
+      box-shadow: var(--shadow-phone);
+    }
+
+    .phone-inner {
+      background: var(--bg-soft);
+      border-radius: 30px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .speaker {
+      width: 68px;
+      height: 5px;
+      border-radius: var(--r-pill);
+      background: #cbd5e1;
+      margin: 0 auto 2px;
+    }
+
+    .phone-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      padding: 0 4px;
+      gap: 8px;
+    }
+
+    .app-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 15px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .score-box {
+      border-width: 1.5px;
+      transition: all 0.2s ease;
+    }
+
+    .score-box.mode-normal {
+      border-color: var(--ok-border);
+      background: linear-gradient(180deg, var(--ok-bg) 0%, #ffffff 65%);
+    }
+
+    .score-box.mode-caution {
+      border-color: var(--warn-border);
+      background: linear-gradient(180deg, var(--warn-bg) 0%, #ffffff 65%);
+    }
+
+    .score-box.mode-urgent {
+      border-color: var(--high-border);
+      background: linear-gradient(180deg, var(--high-bg) 0%, #ffffff 65%);
+    }
+
+    .box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .status-pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+    }
+
+    .mode-normal .status-pill { background: var(--ok-chip); color: var(--ok-dark); }
+    .mode-caution .status-pill { background: var(--warn-chip); color: var(--warn-dark); }
+    .mode-urgent .status-pill { background: var(--high-chip); color: var(--high-dark); }
+
+    .score-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .score-num {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .mode-normal .score-num { color: var(--ok-dark); }
+    .mode-caution .score-num { color: var(--warn-dark); }
+    .mode-urgent .score-num { color: var(--high-dark); }
+
+    .score-den {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-sub);
+    }
+
+    .score-summary {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .box-title {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .action-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 11px;
+      border-radius: var(--r-md);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .step-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--ok-main);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: background-color 0.2s ease;
+    }
+
+    .mode-caution .step-badge { background: var(--warn-main); }
+    .mode-urgent .step-badge { background: var(--high-main); }
+
+    .action-name {
+      margin: 0 0 2px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .action-note {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-sub);
+    }
+
+    /* 카메라·현장 사진 진단 카드 */
+    .photo-preview-box {
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--r-md);
+      background: var(--bg-soft);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .photo-svg-wrap {
+      width: 100%;
+      height: 136px;
+      display: block;
+    }
+
+    .photo-img-el {
+      width: 100%;
+      height: 136px;
+      object-fit: cover;
+      display: none;
+    }
+
+    .photo-img-el.visible {
+      display: block;
+    }
+
+    .photo-svg-wrap.hidden {
+      display: none;
+    }
+
+    .photo-cap {
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .act-btn.ai-check {
+      width: 100%;
+      margin-top: 8px;
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+
+    .act-btn.ai-check:hover:not(:disabled) {
+      background: #1e293b;
+    }
+
+    .act-btn.ai-check:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .site-diag-box {
+      margin-top: 10px;
+      padding: 10px 11px;
+      border-radius: var(--r-md);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .site-diag-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .site-diag-problem {
+      margin: 0 0 4px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .site-diag-action {
+      margin: 0;
+      color: var(--ink-sub);
+    }
+
+    .btn-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-pair + .btn-pair {
+      margin-top: 8px;
+    }
+
+    .act-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 9px;
+      border-radius: var(--r-md);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      line-height: 1.3;
+    }
+
+    .act-btn:hover:not(:disabled) {
+      background: var(--bg-soft);
+      border-color: #94a3b8;
+    }
+
+    .act-btn.voice {
+      background: var(--ok-main);
+      border-color: var(--ok-main);
+      color: #fff;
+    }
+
+    .act-btn.voice:hover {
+      background: var(--ok-dark);
+    }
+
+    .act-btn.voice.speaking {
+      background: var(--high-main);
+      border-color: var(--high-main);
+      color: #fff;
+    }
+
+    .act-btn.voice.speaking:hover {
+      background: var(--high-dark);
+    }
+
+    .act-btn.loc-demo {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+      color: #0369a1;
+    }
+
+    .act-btn.loc-demo:hover {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+    }
+
+    .voice-msg {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      min-height: 17px;
+    }
+
+    .loc-msg {
+      margin-top: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-sub);
+      min-height: 17px;
+    }
+
+    /* 오른쪽 AI 도시 분석 상황판 */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .panel-sub {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-sub);
+    }
+
+    .tag-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: var(--r-pill);
+      transition: all 0.2s ease;
+    }
+
+    .tag-pill.tone-normal {
+      color: var(--ok-dark);
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .tag-pill.tone-caution {
+      color: var(--warn-dark);
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+
+    .tag-pill.tone-urgent {
+      color: var(--high-dark);
+      background: var(--high-bg);
+      border-color: var(--high-border);
+    }
+
+    /* 오른쪽 상단 카드: 가상 귀가 경로 3가지 선택 탭 & 내장 SVG 벡터 지도 */
+    .route-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .route-tab {
+      appearance: none;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--ink);
+      font-family: inherit;
+      padding: 10px 12px;
+      border-radius: var(--r-md);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .route-tab:hover {
+      border-color: #94a3b8;
+      background: #fff;
+    }
+
+    .route-tab.active {
+      background: var(--ok-bg);
+      border-color: var(--ok-main);
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.12);
+    }
+
+    .route-tab-code {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ok-dark);
+      margin-bottom: 2px;
+    }
+
+    .route-tab-name {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .route-tab-meta {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-sub);
+      margin-top: 2px;
+    }
+
+    .map-stage-wrap {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .map-canvas-box {
+      position: relative;
+      width: 100%;
+      height: 248px;
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 46%, #ecfdf5 100%);
+    }
+
+    .vector-map-svg {
+      width: 100%;
+      height: 248px;
+      display: block;
+    }
+
+    .map-caption-bar {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .map-node-hit {
+      cursor: pointer;
+    }
+
+    .route-detail-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 248px;
+    }
+
+    .route-detail-title {
+      margin: 0 0 4px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .route-detail-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-sub);
+    }
+
+    .waypoint-list {
+      margin: 8px 0 0;
+      padding-left: 16px;
+      font-size: 11.8px;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .waypoint-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0;
+      font-family: inherit;
+      font-size: 11.8px;
+      font-weight: 700;
+      color: var(--ok-dark);
+      text-decoration: underline;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .waypoint-btn.selected-wp {
+      color: var(--ink);
+      background: var(--ok-chip);
+      padding: 1px 6px;
+      border-radius: 6px;
+      text-decoration: none;
+    }
+
+    .route-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .r-stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 11px;
+      color: var(--ink-sub);
+    }
+
+    .r-stat strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--ink);
+      margin-top: 1px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 18px;
+    }
+
+    .metric-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 13px 15px;
+    }
+
+    .metric-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .metric-name {
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .metric-weight {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ok-dark);
+      background: var(--ok-bg);
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+    }
+
+    .metric-desc {
+      margin: 0 0 9px;
+      font-size: 12px;
+      color: var(--ink-sub);
+    }
+
+    .bar-bg {
+      height: 9px;
+      border-radius: var(--r-pill);
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--r-pill);
+      background: var(--ok-main);
+      transition: width 0.22s ease, background-color 0.22s ease;
+    }
+
+    .metric-foot {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .metric-foot strong {
+      color: var(--ink);
+    }
+
+    .slider-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 13px 15px;
+      background: var(--bg-card);
+    }
+
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .slider-lbl {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .slider-val {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ok-dark);
+      background: var(--ok-bg);
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+    }
+
+    .slider-help {
+      margin: 0 0 8px;
+      font-size: 11.8px;
+      color: var(--ink-sub);
+    }
+
+    input[type="range"].slider {
+      width: 100%;
+      accent-color: var(--ok-main);
+      cursor: pointer;
+    }
+
+    .visual-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+
+    .route-card {
+      background: linear-gradient(155deg, #eef6f5 0%, #f8fafc 60%, #edf2f7 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-lg);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .route-card.tone-normal {
+      background: linear-gradient(155deg, #f0fdfa 0%, #f8fafc 65%, #ccfbf1 160%);
+      border-color: var(--ok-border);
+    }
+
+    .route-card.tone-caution {
+      background: linear-gradient(155deg, #fffbeb 0%, #f8fafc 65%, #fef3c7 160%);
+      border-color: var(--warn-border);
+    }
+
+    .route-card.tone-urgent {
+      background: linear-gradient(155deg, #fff1f2 0%, #f8fafc 65%, #ffe4e6 160%);
+      border-color: var(--high-border);
+    }
+
+    .route-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-sub);
+    }
+
+    .path-strip {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px dashed #94a3b8;
+      border-radius: var(--r-md);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .node {
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      text-align: center;
+    }
+
+    .node.active-node {
+      background: var(--ok-main);
+      color: #fff;
+      transition: background-color 0.2s ease;
+    }
+
+    .route-card.tone-caution .node.active-node { background: var(--warn-main); }
+    .route-card.tone-urgent .node.active-node { background: var(--high-main); }
+
+    .connector {
+      flex: 1;
+      height: 3px;
+      background: #94a3b8;
+      border-radius: var(--r-pill);
+    }
+
+    .route-text {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .reason-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reason-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: var(--ink-sub);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: var(--r-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+    }
+
+    @media (max-width: 1023px) {
+      .mobile-tabs-box { display: block; }
+      .main-grid {
+        grid-template-columns: 1fr;
+        padding: 16px;
+        gap: 16px;
+      }
+      .phone-frame {
+        max-width: 100%;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+      .phone-inner {
+        border-radius: var(--r-xl);
+        padding: 14px;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-card);
+      }
+      .speaker, .phone-meta { display: none; }
+      .main-grid.view-app .right-col { display: none; }
+      .main-grid.view-dash .left-col { display: none; }
+    }
+
+    @media (max-width: 780px) {
+      .route-tabs, .map-stage-wrap {
+        grid-template-columns: 1fr;
+      }
+      /* 휴대폰: 지도 아래 설명 띠가 지도를 가리지 않게 지도 밑으로 내림 */
+      .map-canvas-box, .vector-map-svg { height: auto; }
+      .map-caption-bar { position: static; margin: 8px; flex-wrap: wrap; }
+      .route-detail-card { min-height: 0; }
+    }
+
+    @media (max-width: 680px) {
+      .header-inner { padding: 12px 16px; }
+      .grid-2, .visual-grid, .btn-pair { grid-template-columns: 1fr; }
+      /* 휴대폰: 위에 붙어 다니는 머리글을 얇게 해 화면을 넓게 씀 */
+      .brand-desc, .presets-label { display: none; }
+      .header-inner { gap: 10px; }
+      .preset-btn { padding: 9px 13px; }
+      .act-btn { min-height: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">숨</div>
+        <div>
+          <div class="brand-top">
+            <h1 class="brand-title">숨고르길</h1>
+            <span class="brand-badge">실시간 전공 AI 판단 엔진</span>
+          </div>
+          <p class="brand-desc">방문간호사·요양보호사·서비스직 근무자의 누적 피로와 계단·대기·날씨 부담을 실시간 계산하는 이동 안내</p>
+        </div>
+      </div>
+
+      <div class="presets" role="group" aria-label="대표 상황 바로보기">
+        <span class="presets-label">상황 버튼</span>
+        <button type="button" class="preset-btn active" data-mode="normal" onclick="setMode('normal')">평상시</button>
+        <button type="button" class="preset-btn" data-mode="caution" onclick="setMode('caution')">주의 필요</button>
+        <button type="button" class="preset-btn" data-mode="urgent" onclick="setMode('urgent')">긴급 상황</button>
+      </div>
+    </div>
+
+    <div class="mobile-tabs-box">
+      <div class="mobile-tabs" role="tablist" aria-label="모바일 화면 전환">
+        <button type="button" id="mTabApp" class="m-tab active" role="tab" aria-selected="true" onclick="setMobileView('app')">[시민 앱]</button>
+        <button type="button" id="mTabDash" class="m-tab" role="tab" aria-selected="false" onclick="setMobileView('dash')">[AI 분석판]</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainGrid" class="main-grid view-app">
+    <!-- 왼쪽: 시민 앱 화면 -->
+    <section class="left-col" aria-label="시민 앱 화면">
+      <div class="phone-frame">
+        <div class="phone-inner">
+          <div class="speaker" aria-hidden="true"></div>
+          <div class="phone-meta">
+            <span>시민용 스마트폰 화면</span>
+            <span id="phoneRouteCaption">출발: 올림픽 파크텔 → 광화문</span>
+          </div>
+
+          <article id="scoreBox" class="app-box score-box mode-normal">
+            <div class="box-head">
+              <span class="kicker">실시간 종합 AI 피로·부담 점수</span>
+              <span id="statusPill" class="status-pill">안심</span>
+            </div>
+            <div class="score-row">
+              <span id="scoreNum" class="score-num">22</span>
+              <span class="score-den">/ 100점</span>
+            </div>
+            <p id="scoreSummary" class="score-summary">
+              누적 피로와 계단·대기 부담이 낮아 기본 이동 리듬을 유지하기 좋은 안심 상태입니다.
+            </p>
+          </article>
+
+          <article class="app-box">
+            <h2 class="box-title">
+              <span>지금 바로 할 행동 3가지</span>
+              <span id="actionStageLabel" class="kicker">안심 단계 안내</span>
+            </h2>
+            <div class="actions">
+              <div class="action-card">
+                <span class="step-badge">1</span>
+                <div>
+                  <p id="act1Title" class="action-name">승강기·평탄 동선 위주로 차분히 이동하기</p>
+                  <p id="act1Desc" class="action-note">현재 부담이 적어 무릎·허리 하중이 크지 않은 경로로 걸어도 좋습니다.</p>
+                </div>
+              </div>
+              <div class="action-card">
+                <span class="step-badge">2</span>
+                <div>
+                  <p id="act2Title" class="action-name">환승 전 1분 종아리·어깨 긴장 풀기</p>
+                  <p id="act2Desc" class="action-note">발뒤꿈치 들기와 가방 양쪽 균형 점검으로 근육 긴장을 미리 낮추세요.</p>
+                </div>
+              </div>
+              <div class="action-card">
+                <span class="step-badge">3</span>
+                <div>
+                  <p id="act3Title" class="action-name">수분 섭취 후 일정한 보폭 유지하기</p>
+                  <p id="act3Desc" class="action-note">서두르지 말고 호흡 리듬을 지키며 다음 지점으로 이동하세요.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 카메라 촬영 / 사진 업로드 & AI 현장 확인 -->
+          <article class="app-box">
+            <h2 class="box-title">
+              <span>현장 사진 · AI 확인</span>
+              <span class="kicker">시각 부담 진단</span>
+            </h2>
+
+            <div class="photo-preview-box">
+              <svg id="samplePhotoSvg" class="photo-svg-wrap" viewBox="0 0 360 136" role="img" aria-label="예시 현장 사진 미리보기">
+                <rect x="0" y="0" width="360" height="136" fill="#fffbeb" />
+                <path d="M 0,136 L 120,44 L 240,44 L 360,136 Z" fill="#fef3c7" />
+                <line x1="20" y1="120" x2="340" y2="120" stroke="#d97706" stroke-width="3" />
+                <line x1="42" y1="102" x2="318" y2="102" stroke="#d97706" stroke-width="3" />
+                <line x1="64" y1="84" x2="296" y2="84" stroke="#d97706" stroke-width="3" />
+                <line x1="86" y1="66" x2="274" y2="66" stroke="#d97706" stroke-width="3" />
+                <rect x="252" y="14" width="94" height="24" rx="12" fill="#fef3c7" stroke="#f59e0b" />
+                <text x="299" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309">예시 현장 1 · 계단</text>
+                <text x="180" y="48" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">승강기 점검 중 · 긴 계단 구간</text>
+              </svg>
+              <img id="uploadedPhotoImg" class="photo-img-el" alt="선택하거나 촬영한 현장 사진 미리보기" />
+              <div class="photo-cap">
+                <span id="photoCaptionText">예시 현장 1: 승강기 고장·긴 계단 구간</span>
+                <span id="photoBadgeText" style="color:var(--warn-dark);">미리보기 준비됨</span>
+              </div>
+            </div>
+
+            <input id="cameraCaptureInput" type="file" accept="image/*" capture="environment" style="display:none" onchange="handlePhotoFile(event, '카메라 촬영 사진')" />
+            <input id="galleryUploadInput" type="file" accept="image/*" style="display:none" onchange="handlePhotoFile(event, '업로드한 현장 사진')" />
+
+            <div class="btn-pair">
+              <button type="button" class="act-btn" onclick="document.getElementById('cameraCaptureInput').click()">📷 카메라 찍기</button>
+              <button type="button" class="act-btn" onclick="document.getElementById('galleryUploadInput').click()">🖼️ 사진 올리기</button>
+            </div>
+
+            <div class="btn-pair">
+              <button type="button" class="act-btn loc-demo" onclick="useSamplePhoto('s1')">📸 예시 현장 사진 1 체험</button>
+              <button type="button" class="act-btn loc-demo" onclick="useSamplePhoto('s2')">📸 예시 현장 사진 2 체험</button>
+            </div>
+
+            <button type="button" id="aiSiteCheckBtn" class="act-btn ai-check" onclick="runAiSiteCheck()">🔍 AI 현장 확인</button>
+
+            <div id="siteDiagBox" class="site-diag-box" role="status" aria-live="polite">
+              <div class="site-diag-head">
+                <span id="siteDiagStatus">현장 진단 대기 중</span>
+                <span id="siteDiagScoreBadge" class="kicker">확인 전</span>
+              </div>
+              <p id="siteDiagProblem" class="site-diag-problem">사진을 찍거나 올리고 'AI 현장 확인'을 눌러 보세요.</p>
+              <p id="siteDiagAction" class="site-diag-action">카메라 권한이 안 될 때는 '예시 현장 사진 1·2 체험' 버튼으로 바로 확인할 수 있습니다.</p>
+            </div>
+          </article>
+
+          <article class="app-box">
+            <h2 class="box-title">
+              <span>시민 도움 버튼</span>
+              <span class="kicker">즉시 실행</span>
+            </h2>
+            <div class="btn-pair">
+              <button type="button" id="voiceToggleBtn" class="act-btn voice" onclick="toggleVoiceGuidance()">🔊 음성으로 안내 듣기</button>
+              <button type="button" class="act-btn" onclick="stepFatigue()">💪 내 피로도 조절</button>
+            </div>
+            <div class="btn-pair">
+              <button type="button" id="gpsBtn" class="act-btn" onclick="locateUserPosition()">📍 내 위치 확인</button>
+              <button type="button" id="dongseoulBtn" class="act-btn loc-demo" onclick="useDongseoulDemo()">🚌 가상 위치(동서울터미널)로 체험하기</button>
+            </div>
+            <div id="voiceMsg" class="voice-msg" role="status" aria-live="polite">
+              음성으로 안내 듣기 버튼을 누르면 현재 판단과 행동 3가지를 읽어줍니다.
+            </div>
+            <div id="locMsg" class="loc-msg" role="status" aria-live="polite">
+              기준 출발지: 올림픽 파크텔 (내 위치 확인 또는 동서울터미널 체험 가능)
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 오른쪽: AI 도시 분석 상황판 -->
+    <section class="right-col" aria-label="AI 도시 분석 상황판">
+      <!-- 1. 오른쪽 상단 카드: 가상 귀가 경로 3가지 & 실시간 색상 연동 벡터 지도 -->
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 id="mapPanelTitle" class="panel-title">가상 귀가 경로 비교 지도 (올림픽 파크텔 → 광화문)</h2>
+            <p class="panel-sub">경로 탭이나 지점을 클릭해 보세요. 위치 변경과 종합 AI 점수에 따라 지도와 분석이 함께 바뀝니다.</p>
+          </div>
+          <span id="mapRouteBadge" class="tag-pill tone-normal">경로 1 · 안심 (22점)</span>
+        </div>
+
+        <div class="route-tabs" role="tablist" aria-label="귀가 경로 3가지">
+          <button type="button" id="rTab1" class="route-tab active" onclick="selectRoute('r1')">
+            <span class="route-tab-code">경로 1 · 승강기·좌석 우선</span>
+            <span id="rTab1Name" class="route-tab-name">파크텔 → 잠실 → 종로3가 → 광화문</span>
+            <span class="route-tab-meta">약 46분 · 계단 최소 · 대기 4분</span>
+          </button>
+          <button type="button" id="rTab2" class="route-tab" onclick="selectRoute('r2')">
+            <span class="route-tab-code">경로 2 · 도심 환승·대기 주의</span>
+            <span id="rTab2Name" class="route-tab-name">파크텔 → 종합운동장 → 을지로입구 → 광화문</span>
+            <span class="route-tab-meta">약 42분 · 환승 도보 보통 · 대기 9분</span>
+          </button>
+          <button type="button" id="rTab3" class="route-tab" onclick="selectRoute('r3')">
+            <span class="route-tab-code">경로 3 · 최단 시간·계단 다수</span>
+            <span id="rTab3Name" class="route-tab-name">파크텔 → 건대입구 → 시청역 → 광화문</span>
+            <span class="route-tab-meta">약 38분 · 계단 많음 · 대기 15분</span>
+          </button>
+        </div>
+
+        <div class="map-stage-wrap">
+          <div class="map-canvas-box">
+            <svg id="vectorMap" class="vector-map-svg" viewBox="0 0 560 248" role="img" aria-label="귀가 경로 비교 지도">
+              <rect x="0" y="0" width="560" height="248" fill="#f8fafc" />
+              <path d="M 0,148 Q 160,128 310,152 T 560,142 L 560,186 Q 380,192 240,174 T 0,182 Z" fill="#bae6fd" opacity="0.65" />
+              <text x="395" y="169" font-size="11" font-weight="700" fill="#0369a1">한강 축 (동→서 이동)</text>
+
+              <text x="412" y="34" font-size="11" font-weight="700" fill="#64748b">동남·강변권 (출발)</text>
+              <text x="235" y="34" font-size="11" font-weight="700" fill="#64748b">잠실·건대권</text>
+              <text x="42" y="34" font-size="11" font-weight="700" fill="#64748b">도심·광화문권 (도착)</text>
+
+              <path id="ghostRouteA" d="M 488,122 L 368,122 L 154,74 L 68,66" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="5,4" />
+              <path id="ghostRouteB" d="M 488,122 L 348,196 L 148,96 L 68,66" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="5,4" />
+
+              <path id="activeRouteLine" d="M 488,122 L 382,134 L 164,58 L 68,66" fill="none" stroke="#0d9488" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+
+              <g id="mapMarkersGroup"></g>
+            </svg>
+
+            <div class="map-caption-bar">
+              <span id="mapSelectedPointText">지점 클릭: 잠실역 환승 — 승강기 이용 가능 · 발목·종아리 1분 이완 권장</span>
+              <span id="mapLiveStatusLabel" style="color:var(--ok-dark);white-space:nowrap;">안심 · 22점</span>
+            </div>
+          </div>
+
+          <div class="route-detail-card">
+            <div>
+              <h3 id="rDetailTitle" class="route-detail-title">경로 1: 파크텔 → 잠실 → 종로3가 → 광화문</h3>
+              <p id="rDetailDesc" class="route-detail-desc">
+                엘리베이터 환승 동선이 비교적 편하고 종로3가에서 한 번 숨을 고르며 광화문으로 향하는 회복 우선 귀가 경로입니다.
+              </p>
+              <ul id="rWaypoints" class="waypoint-list"></ul>
+            </div>
+
+            <div class="route-stats">
+              <div class="r-stat">
+                <span>예상 소요</span>
+                <strong id="rStatTime">약 46분</strong>
+              </div>
+              <div class="r-stat">
+                <span>계단·승강기</span>
+                <strong id="rStatStairs">부담 낮음 (20%)</strong>
+              </div>
+              <div class="r-stat">
+                <span>환승·대기</span>
+                <strong id="rStatWait">4분</strong>
+              </div>
+              <div class="r-stat">
+                <span>실시간 판정</span>
+                <strong id="rStatLoad">안심 (22점)</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. 전공 기반 4대 판단 요소 가중치 및 실시간 점수 막대 카드 -->
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">우리 전공 AI 판단 점수표 (4대 요소 · 합계 100%)</h2>
+            <p class="panel-sub">슬라이더나 위치·상황 버튼을 누를 때마다 각 요소의 환산 점수와 가중 기여 점수가 실시간 재계산됩니다.</p>
+          </div>
+          <span id="totalFormulaPill" class="tag-pill tone-normal">종합 22점 (안심)</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="metric-card">
+            <div class="metric-top">
+              <span class="metric-name">1. 누적 신체 피로도</span>
+              <span class="metric-weight">중요도 35%</span>
+            </div>
+            <p class="metric-desc">서 있기·보행 시간과 가방 무게가 쌓여 허리·골반·종아리가 지치는 정도</p>
+            <div class="bar-bg"><div id="barFatigue" class="bar-fill"></div></div>
+            <div class="metric-foot">
+              <span>요소 점수: <strong id="mFatigueVal">25 / 100점</strong></span>
+              <span>가중 기여: <strong id="mFatiguePts">8.8점</strong></span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-top">
+              <span class="metric-name">2. 계단·경사 부담</span>
+              <span class="metric-weight">중요도 25%</span>
+            </div>
+            <p class="metric-desc">승강기 멈춤과 계단·오르막이 무릎 관절과 허리에 주는 하중</p>
+            <div class="bar-bg"><div id="barStairs" class="bar-fill"></div></div>
+            <div class="metric-foot">
+              <span>요소 점수: <strong id="mStairsVal">20 / 100점</strong></span>
+              <span>가중 기여: <strong id="mStairsPts">5.0점</strong></span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-top">
+              <span class="metric-name">3. 환승·대기 피로</span>
+              <span class="metric-weight">중요도 25%</span>
+            </div>
+            <p class="metric-desc">긴 배차 대기(0~20분 → 0~100점 환산)와 환승 이동으로 다리에 쌓이는 피로</p>
+            <div class="bar-bg"><div id="barWait" class="bar-fill"></div></div>
+            <div class="metric-foot">
+              <span>대기·환산: <strong id="mWaitVal">4분 (20점)</strong></span>
+              <span>가중 기여: <strong id="mWaitPts">5.0점</strong></span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-top">
+              <span class="metric-name">4. 일정 여유·날씨</span>
+              <span class="metric-weight">중요도 15%</span>
+            </div>
+            <p class="metric-desc">다음 방문·교대 시간 촉박함과 비·더위·추위로 인한 근육 긴장도</p>
+            <div class="bar-bg"><div id="barEnv" class="bar-fill"></div></div>
+            <div class="metric-foot">
+              <span>요소 점수: <strong id="mEnvVal">20 / 100점</strong></span>
+              <span>가중 기여: <strong id="mEnvPts">3.0점</strong></span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. 현장 상황 조절 막대(슬라이더) 4가지 -->
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">현장 상황 조절 막대 4가지</h2>
+            <p class="panel-sub">막대를 밀면 4대 요소 점수·종합 AI 점수·지도 색상·왼쪽 시민 앱이 즉시 함께 변합니다.</p>
+          </div>
+          <span class="tag-pill">실시간 계산 연동</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="slider-box">
+            <div class="slider-top">
+              <label for="sFatigue" class="slider-lbl">1) 시민 피로·짐 무게</label>
+              <span id="vFatigue" class="slider-val">25%</span>
+            </div>
+            <p class="slider-help">근무 중 누적 서 있기·보행과 가방 무게 체감 (0~100%)</p>
+            <input id="sFatigue" class="slider" type="range" min="0" max="100" value="25" oninput="recalculateLive()" />
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top">
+              <label for="sStairs" class="slider-lbl">2) 계단·승강기 불편도</label>
+              <span id="vStairs" class="slider-val">20%</span>
+            </div>
+            <p class="slider-help">승강기 멈춤·계단·경사 구간 부담 정도 (0~100%)</p>
+            <input id="sStairs" class="slider" type="range" min="0" max="100" value="20" oninput="recalculateLive()" />
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top">
+              <label for="sWait" class="slider-lbl">3) 환승·대기 시간</label>
+              <span id="vWait" class="slider-val">4분</span>
+            </div>
+            <p class="slider-help">다음 버스·지하철 대기 및 환승 시간 (0~20분)</p>
+            <input id="sWait" class="slider" type="range" min="0" max="20" value="4" oninput="recalculateLive()" />
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top">
+              <label for="sEnv" class="slider-lbl">4) 날씨·일정 촉박도</label>
+              <span id="vEnv" class="slider-val">20%</span>
+            </div>
+            <p class="slider-help">비·폭염·한파 날씨 부담과 방문·귀가 일정 급함 (0~100%)</p>
+            <input id="sEnv" class="slider" type="range" min="0" max="100" value="20" oninput="recalculateLive()" />
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. 이동 구간 흐름 및 AI 실시간 판단 근거 -->
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">이동 구간 흐름 및 AI 실시간 판단 근거</h2>
+            <p class="panel-sub">종합 점수(0~39점 안심 / 40~69점 주의 / 70~100점 위험)에 맞춰 상태와 추천이 갱신됩니다.</p>
+          </div>
+          <span id="routeTag" class="tag-pill tone-normal">현재 판정: 안심 · 22점</span>
+        </div>
+
+        <div class="visual-grid">
+          <div id="flowCard" class="route-card tone-normal">
+            <div class="route-head">
+              <span id="flowDirectionLabel">올림픽 파크텔 → 광화문 흐름</span>
+              <span id="routeLoad">안심 단계 (22점)</span>
+            </div>
+            <div class="path-strip">
+              <span id="flowStartNode" class="node">올림픽 파크텔</span>
+              <span class="connector" aria-hidden="true"></span>
+              <span id="midNode" class="node active-node">잠실·종로3가 환승</span>
+              <span class="connector" aria-hidden="true"></span>
+              <span class="node">광화문</span>
+            </div>
+            <p id="routeText" class="route-text">
+              현재 종합 점수 22점으로 안심 단계입니다. 승강기·평탄 경로로 차분히 이동해도 신체 부담이 적습니다.
+            </p>
+          </div>
+
+          <div class="reason-card">
+            <div>
+              <h3 class="box-title" style="margin-bottom:6px;">실시간 판단 근거</h3>
+              <ul id="reasonList" class="reason-list">
+                <li>누적 신체 피로도 25% (35% 반영: 8.8점)</li>
+                <li>계단·승강기 20%(5.0점) + 대기 4분·20점(5.0점) + 날씨·일정 20%(3.0점)</li>
+              </ul>
+            </div>
+            <div id="chipRow" class="chip-row">
+              <span class="chip">안심 단계</span>
+              <span class="chip">보행 리듬 안정</span>
+              <span class="chip">1분 스트레칭 권장</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const PRESETS = {
+      normal:  { fatigue: 25, stairs: 20, wait: 4,  env: 20 },
+      caution: { fatigue: 65, stairs: 55, wait: 10, env: 55 },
+      urgent:  { fatigue: 90, stairs: 85, wait: 16, env: 80 }
+    };
+
+    const TIER_CONFIG = {
+      normal: {
+        key: "normal",
+        label: "안심",
+        boxClass: "mode-normal",
+        toneClass: "tone-normal",
+        color: "#0d9488",
+        summary: "피로와 계단·대기·날씨 부담이 낮아 기본 이동 리듬을 유지하기 좋은 안심 상태입니다.",
+        actions: [
+          ["승강기·평탄 동선 위주로 차분히 이동하기", "현재 부담이 적어 무릎·허리 하중이 크지 않은 경로로 걸어도 좋습니다."],
+          ["환승 전 1분 종아리·어깨 긴장 풀기", "발뒤꿈치 들기와 가방 양쪽 균형 점검으로 근육 긴장을 미리 낮추세요."],
+          ["수분 섭취 후 일정한 보폭 유지하기", "서두르지 말고 호흡 리듬을 지키며 다음 지점으로 이동하세요."]
+        ],
+        midNode: "잠실·종로3가 환승",
+        chips: ["안심 단계", "보행 리듬 안정", "1분 스트레칭 권장"]
+      },
+      caution: {
+        key: "caution",
+        label: "주의",
+        boxClass: "mode-caution",
+        toneClass: "tone-caution",
+        color: "#d97706",
+        summary: "누적 피로 또는 계단·대기·날씨 부담이 높아져 허리·다리에 피로가 쌓이고 있는 주의 상태입니다.",
+        actions: [
+          ["계단·긴 환승 줄이고 승강기 동선 고르기", "불필요한 계단 오르내림을 피해 무릎 관절과 허리 하중을 줄이세요."],
+          ["대기 시간 중 1분 허리 펴기·양발 체중 분산", "가방을 잠시 내려두고 양발에 체중을 고르게 나누며 숨을 고르세요."],
+          ["서두르지 말고 보폭·속도 한 단계 낮추기", "일정·날씨 부담이 있을수록 급한 걸음보다 균형 잡힌 페이스가 안전합니다."]
+        ],
+        midNode: "승강기·1분 휴식",
+        chips: ["주의 단계", "계단·대기 부담 상승", "체중 분산 권장"]
+      },
+      urgent: {
+        key: "urgent",
+        label: "위험",
+        boxClass: "mode-urgent",
+        toneClass: "tone-urgent",
+        color: "#e11d48",
+        summary: "누적 피로와 계단·대기·날씨 부담이 높게 겹쳐 근골격계 과부하와 통증 위험이 큰 위험 상태입니다.",
+        actions: [
+          ["계단·혼잡 환승 피하고 좌석·승강기 우선 이동", "무리한 계단 등반과 장거리 환승을 피하고 허리·무릎 부담을 최소화하세요."],
+          ["가방 무게 줄이기·양손/백팩 균형 맞추기", "한쪽 어깨에 쏠린 하중을 나누고 이동 전 30초 허리·골반 이완을 하세요."],
+          ["급한 속보 중단·필요 시 5분 숨 고르기", "과부하 상태에서는 서두르다 발을 헛디디지 않도록 안전한 휴식을 우선하세요."]
+        ],
+        midNode: "계단 회피·5분 휴식",
+        chips: ["위험 단계", "근골격계 과부하 주의", "휴식·하중 분산 필수"]
+      }
+    };
+
+    const SAMPLE_PHOTOS = {
+      s1: {
+        id: "s1",
+        caption: "예시 현장 1: 승강기 고장·긴 계단 구간",
+        badge: "계단·경사 부담 높음",
+        badgeColor: "var(--warn-dark)",
+        stairs: 82,
+        wait: 11,
+        problem: "현장 진단: 승강기 미작동 및 연속 계단 구간 — 무릎 관절·허리 하중 급증 위험",
+        action: "행동 안내: 계단 오르내림을 피하고 우회 승강기·평탄 동선으로 전환한 뒤 1분 종아리·허리 이완을 하세요.",
+        svgHtml: `
+          <rect x="0" y="0" width="360" height="136" fill="#fffbeb" />
+          <path d="M 0,136 L 120,44 L 240,44 L 360,136 Z" fill="#fef3c7" />
+          <line x1="20" y1="120" x2="340" y2="120" stroke="#d97706" stroke-width="3" />
+          <line x1="42" y1="102" x2="318" y2="102" stroke="#d97706" stroke-width="3" />
+          <line x1="64" y1="84" x2="296" y2="84" stroke="#d97706" stroke-width="3" />
+          <line x1="86" y1="66" x2="274" y2="66" stroke="#d97706" stroke-width="3" />
+          <rect x="242" y="14" width="104" height="24" rx="12" fill="#fef3c7" stroke="#f59e0b" />
+          <text x="294" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309">예시 현장 1 · 계단</text>
+          <text x="180" y="48" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">승강기 점검 중 · 긴 계단 구간</text>
+        `
+      },
+      s2: {
+        id: "s2",
+        caption: "예시 현장 2: 정차·대기 줄 혼잡 및 벤치 부족",
+        badge: "대기·피로 누적 주의",
+        badgeColor: "var(--high-dark)",
+        stairs: 55,
+        wait: 16,
+        problem: "현장 진단: 정류장·환승 대기 줄 혼잡 및 앉을 공간 부족 — 다리 정맥·허리 피로 누적",
+        action: "행동 안내: 대기 중 가방을 잠시 내려두고 양발 체중 분산 서기와 30초 허리 펴기를 실천하며 다음 저상·좌석 동선을 노리세요.",
+        svgHtml: `
+          <rect x="0" y="0" width="360" height="136" fill="#fff1f2" />
+          <rect x="0" y="92" width="360" height="44" fill="#ffe4e6" />
+          <circle cx="96" cy="76" r="10" fill="#e11d48" opacity="0.85" />
+          <circle cx="142" cy="78" r="10" fill="#e11d48" opacity="0.72" />
+          <circle cx="188" cy="76" r="10" fill="#e11d48" opacity="0.85" />
+          <circle cx="234" cy="79" r="10" fill="#e11d48" opacity="0.65" />
+          <rect x="242" y="14" width="104" height="24" rx="12" fill="#ffe4e6" stroke="#fb7185" />
+          <text x="294" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="#be123c">예시 현장 2 · 혼잡</text>
+          <text x="180" y="48" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9f1239">환승 대기 줄 혼잡 · 휴식 좌석 부족</text>
+        `
+      }
+    };
+
+    const ORIGIN_PROFILES = {
+      parktel: {
+        id: "parktel",
+        originShort: "파크텔",
+        originFull: "올림픽 파크텔",
+        caption: "출발: 올림픽 파크텔 → 광화문",
+        statusNote: "기준 출발지: 올림픽 파크텔 (내 위치 확인 또는 동서울터미널 체험 가능)",
+        coords: { x: 488, y: 122, dx: 0, dy: -12 },
+        suggested: { fatigue: 25, stairs: 20, wait: 4, env: 20 },
+        routes: {
+          r1: {
+            title: "경로 1: 파크텔 → 잠실 → 종로3가 → 광화문",
+            tabName: "파크텔 → 잠실 → 종로3가 → 광화문",
+            desc: "엘리베이터 환승 동선이 비교적 편하고 종로3가에서 한 번 숨을 고르며 광화문으로 향하는 회복 우선 귀가 경로입니다.",
+            time: "약 46분",
+            stairs: "부담 낮음 (20%)",
+            wait: "4분",
+            activePath: "M 488,122 L 382,134 L 164,58 L 68,66",
+            ghostA: "M 488,122 L 368,122 L 154,74 L 68,66",
+            ghostB: "M 488,122 L 348,196 L 148,96 L 68,66",
+            points: [
+              { short: "파크텔", name: "올림픽 파크텔 (출발)", info: "송파구 방이동 · 방문 근무 종료 후 출발", x: 488, y: 122, dx: 0, dy: -12 },
+              { short: "잠실역", name: "잠실역 환승", info: "승강기 이용 가능 · 발목·종아리 1분 이완 권장", x: 382, y: 134, dx: 0, dy: 18 },
+              { short: "종로3가", name: "종로3가역 경유", info: "환승 이동 안정적 · 가방 양쪽 균형 점검", x: 164, y: 58, dx: 0, dy: -12 },
+              { short: "광화문", name: "광화문역 (도착)", info: "종로구 세종대로 · 귀가 도착 지점", x: 68, y: 66, dx: 0, dy: 18 }
+            ]
+          },
+          r2: {
+            title: "경로 2: 파크텔 → 종합운동장 → 을지로입구 → 광화문",
+            tabName: "파크텔 → 종합운동장 → 을지로입구 → 광화문",
+            desc: "도심 진입 속도는 무난하지만 환승 대기 시간이 길어지고 서 있는 시간이 늘어날 수 있는 경로입니다.",
+            time: "약 42분",
+            stairs: "보통 (50%)",
+            wait: "9분",
+            activePath: "M 488,122 L 348,196 L 148,96 L 68,66",
+            ghostA: "M 488,122 L 382,134 L 164,58 L 68,66",
+            ghostB: "M 488,122 L 368,122 L 154,74 L 68,66",
+            points: [
+              { short: "파크텔", name: "올림픽 파크텔 (출발)", info: "송파구 방이동 · 출발 지점", x: 488, y: 122, dx: 0, dy: -12 },
+              { short: "종합운동장", name: "종합운동장역 환승", info: "환승 보행 거리 존재 · 대기 중 허리 펴기 권장", x: 348, y: 196, dx: 0, dy: 18 },
+              { short: "을지로입구", name: "을지로입구역 경유", info: "퇴근 시간 혼잡 주의 · 체중 분산 서기", x: 148, y: 96, dx: 0, dy: 18 },
+              { short: "광화문", name: "광화문역 (도착)", info: "종로구 세종대로 · 도착 지점", x: 68, y: 66, dx: 0, dy: -12 }
+            ]
+          },
+          r3: {
+            title: "경로 3: 파크텔 → 건대입구 → 시청역 → 광화문",
+            tabName: "파크텔 → 건대입구 → 시청역 → 광화문",
+            desc: "도착 시계만 보면 빠르지만 계단 오르내림과 긴 대기 시간이 겹쳐 누적 피로가 높을 때 무릎·허리에 부담이 큰 경로입니다.",
+            time: "약 38분",
+            stairs: "부담 높음 (85%)",
+            wait: "15분",
+            activePath: "M 488,122 L 368,122 L 154,74 L 68,66",
+            ghostA: "M 488,122 L 382,134 L 164,58 L 68,66",
+            ghostB: "M 488,122 L 348,196 L 148,96 L 68,66",
+            points: [
+              { short: "파크텔", name: "올림픽 파크텔 (출발)", info: "송파구 방이동 · 출발 지점", x: 488, y: 122, dx: 0, dy: -12 },
+              { short: "건대입구", name: "건대입구역 환승", info: "계단 이동·혼잡 구간 · 무리한 속보 주의", x: 368, y: 122, dx: 0, dy: -13 },
+              { short: "시청역", name: "시청역 경유", info: "환승 대기 15분 시 다리 피로 상승 · 휴식 권장", x: 154, y: 74, dx: 0, dy: 18 },
+              { short: "광화문", name: "광화문역 (도착)", info: "종로구 세종대로 · 도착 지점", x: 68, y: 66, dx: -6, dy: -12 }
+            ]
+          }
+        }
+      },
+      dongseoul: {
+        id: "dongseoul",
+        originShort: "동서울터미널",
+        originFull: "동서울터미널",
+        caption: "출발: 동서울터미널 → 광화문",
+        statusNote: "가상 위치 적용됨: 동서울터미널 (광진구 구의강변로 · 터미널 이동·환승 반영)",
+        coords: { x: 466, y: 146, dx: -6, dy: -12 },
+        suggested: { fatigue: 60, stairs: 50, wait: 10, env: 45 },
+        routes: {
+          r1: {
+            title: "경로 1: 동서울터미널 → 강변·잠실 → 종로3가 → 광화문",
+            tabName: "동서울 → 잠실 → 종로3가 → 광화문",
+            desc: "터미널 이동 직후 다리 피로를 고려해 강변·잠실 경유로 무리한 계단 등반을 줄이고 종로3가에서 숨을 고르는 경로입니다.",
+            time: "약 48분",
+            stairs: "보통 (45%)",
+            wait: "8분",
+            activePath: "M 466,146 L 382,134 L 164,58 L 68,66",
+            ghostA: "M 466,146 L 368,122 L 154,74 L 68,66",
+            ghostB: "M 466,146 L 348,196 L 148,96 L 68,66",
+            points: [
+              { short: "동서울", name: "동서울터미널 (출발)", info: "광진구 구의강변로 · 짐 무게·발바닥 상태 점검", x: 466, y: 146, dx: -6, dy: -12 },
+              { short: "잠실역", name: "잠실역 환승", info: "승강기 동선 활용 · 종아리 1분 이완 권장", x: 382, y: 134, dx: 0, dy: 18 },
+              { short: "종로3가", name: "종로3가역 경유", info: "환승 대기 중 체중 분산 서기 권장", x: 164, y: 58, dx: 0, dy: -12 },
+              { short: "광화문", name: "광화문역 (도착)", info: "종로구 세종대로 · 귀가 도착 지점", x: 68, y: 66, dx: 0, dy: 18 }
+            ]
+          },
+          r2: {
+            title: "경로 2: 동서울터미널 → 종합운동장 → 을지로입구 → 광화문",
+            tabName: "동서울 → 종합운동장 → 을지로입구 → 광화문",
+            desc: "강을 건너 도심으로 진입하는 경로로, 환승 대기 시간과 서 있는 시간이 길어질 수 있어 중간 스트레칭이 중요합니다.",
+            time: "약 44분",
+            stairs: "보통 (55%)",
+            wait: "10분",
+            activePath: "M 466,146 L 348,196 L 148,96 L 68,66",
+            ghostA: "M 466,146 L 382,134 L 164,58 L 68,66",
+            ghostB: "M 466,146 L 368,122 L 154,74 L 68,66",
+            points: [
+              { short: "동서울", name: "동서울터미널 (출발)", info: "광진구 구의강변로 · 출발 지점", x: 466, y: 146, dx: -6, dy: -12 },
+              { short: "종합운동장", name: "종합운동장역 환승", info: "대기 10분 시 허리 펴기·가방 내려두기 권장", x: 348, y: 196, dx: 0, dy: 18 },
+              { short: "을지로입구", name: "을지로입구역 경유", info: "혼잡 구간 보폭 조절 · 어깨 긴장 완화", x: 148, y: 96, dx: 0, dy: 18 },
+              { short: "광화문", name: "광화문역 (도착)", info: "종로구 세종대로 · 도착 지점", x: 68, y: 66, dx: 0, dy: -12 }
+            ]
+          },
+          r3: {
+            title: "경로 3: 동서울터미널 → 건대입구 → 시청역 → 광화문",
+            tabName: "동서울 → 건대입구 → 시청역 → 광화문",
+            desc: "건대입구 환승 계단과 긴 대기 시간이 겹치기 쉬운 경로로, 누적 피로가 높을 때는 부담이 커집니다.",
+            time: "약 39분",
+            stairs: "부담 높음 (80%)",
+            wait: "14분",
+            activePath: "M 466,146 L 368,122 L 154,74 L 68,66",
+            ghostA: "M 466,146 L 382,134 L 164,58 L 68,66",
+            ghostB: "M 466,146 L 348,196 L 148,96 L 68,66",
+            points: [
+              { short: "동서울", name: "동서울터미널 (출발)", info: "광진구 구의강변로 · 출발 지점", x: 466, y: 146, dx: -6, dy: -12 },
+              { short: "건대입구", name: "건대입구역 환승", info: "계단·환승 동선 주의 · 급한 걸음 자제", x: 368, y: 122, dx: 0, dy: -13 },
+              { short: "시청역", name: "시청역 경유", info: "대기 시간 중 다리 이완·휴식 권장", x: 154, y: 74, dx: 0, dy: 18 },
+              { short: "광화문", name: "광화문역 (도착)", info: "종로구 세종대로 · 도착 지점", x: 68, y: 66, dx: -6, dy: -12 }
+            ]
+          }
+        }
+      },
+      gps: {
+        id: "gps",
+        originShort: "내 위치",
+        originFull: "현재 GPS 위치",
+        caption: "출발: 내 GPS 위치 → 광화문",
+        statusNote: "실제 브라우저 위치가 반영되었습니다.",
+        coords: { x: 432, y: 156, dx: 0, dy: 18 },
+        suggested: { fatigue: 45, stairs: 40, wait: 8, env: 35 },
+        routes: {
+          r1: {
+            title: "경로 1: 내 위치 → 잠실·강변축 → 종로3가 → 광화문",
+            tabName: "내 위치 → 잠실 → 종로3가 → 광화문",
+            desc: "확인된 현재 GPS 위치에서 승강기·평탄 동선 위주로 연결해 이동 피로를 낮추는 경로입니다.",
+            time: "약 45분",
+            stairs: "부담 낮음 (35%)",
+            wait: "7분",
+            activePath: "M 432,156 L 382,134 L 164,58 L 68,66",
+            ghostA: "M 432,156 L 368,122 L 154,74 L 68,66",
+            ghostB: "M 432,156 L 348,196 L 148,96 L 68,66",
+            points: [
+              { short: "내 위치", name: "현재 GPS 출발지", info: "브라우저 위치 기반 반영 지점", x: 432, y: 156, dx: 0, dy: 18 },
+              { short: "잠실역", name: "잠실역 환승", info: "승강기 이용 가능 · 발목·종아리 1분 이완 권장", x: 382, y: 134, dx: 0, dy: -12 },
+              { short: "종로3가", name: "종로3가역 경유", info: "환승 이동 안정적 · 가방 양쪽 균형 점검", x: 164, y: 58, dx: 0, dy: -12 },
+              { short: "광화문", name: "광화문역 (도착)", info: "종로구 세종대로 · 귀가 도착 지점", x: 68, y: 66, dx: 0, dy: 18 }
+            ]
+          },
+          r2: {
+            title: "경로 2: 내 위치 → 종합운동장 → 을지로입구 → 광화문",
+            tabName: "내 위치 → 종합운동장 → 을지로입구 → 광화문",
+            desc: "현재 위치에서 도심 방향으로 이어지는 경로로, 환승 대기 시간 동안 가벼운 허리 펴기를 권장합니다.",
+            time: "약 41분",
+            stairs: "보통 (50%)",
+            wait: "9분",
+            activePath: "M 432,156 L 348,196 L 148,96 L 68,66",
+            ghostA: "M 432,156 L 382,134 L 164,58 L 68,66",
+            ghostB: "M 432,156 L 368,122 L 154,74 L 68,66",
+            points: [
+              { short: "내 위치", name: "현재 GPS 출발지", info: "브라우저 위치 기반 반영 지점", x: 432, y: 156, dx: 0, dy: 18 },
+              { short: "종합운동장", name: "종합운동장역 환승", info: "환승 보행 거리 존재 · 대기 중 허리 펴기 권장", x: 348, y: 196, dx: 0, dy: 18 },
+              { short: "을지로입구", name: "을지로입구역 경유", info: "혼잡 구간 주의 · 체중 분산 서기", x: 148, y: 96, dx: 0, dy: 18 },
+              { short: "광화문", name: "광화문역 (도착)", info: "종로구 세종대로 · 도착 지점", x: 68, y: 66, dx: 0, dy: -12 }
+            ]
+          },
+          r3: {
+            title: "경로 3: 내 위치 → 건대입구 → 시청역 → 광화문",
+            tabName: "내 위치 → 건대입구 → 시청역 → 광화문",
+            desc: "시간 단축 위주 경로로, 계단과 대기 시간이 늘어날 수 있어 피로가 높다면 주의가 필요합니다.",
+            time: "약 37분",
+            stairs: "부담 높음 (75%)",
+            wait: "13분",
+            activePath: "M 432,156 L 368,122 L 154,74 L 68,66",
+            ghostA: "M 432,156 L 382,134 L 164,58 L 68,66",
+            ghostB: "M 432,156 L 348,196 L 148,96 L 68,66",
+            points: [
+              { short: "내 위치", name: "현재 GPS 출발지", info: "브라우저 위치 기반 반영 지점", x: 432, y: 156, dx: 0, dy: 18 },
+              { short: "건대입구", name: "건대입구역 환승", info: "계단 이동·혼잡 구간 · 무리한 속보 주의", x: 368, y: 122, dx: 0, dy: -13 },
+              { short: "시청역", name: "시청역 경유", info: "대기 시간 중 다리 이완·휴식 권장", x: 154, y: 74, dx: 0, dy: 18 },
+              { short: "광화문", name: "광화문역 (도착)", info: "종로구 세종대로 · 도착 지점", x: 68, y: 66, dx: -6, dy: -12 }
+            ]
+          }
+        }
+      }
+    };
+
+    const fatigueCycle = [25, 65, 90];
+    let cycleIndex = 0;
+    let currentOriginKey = "parktel";
+    let currentRouteKey = "r1";
+    let selectedPointIdx = 1;
+    let currentTier = TIER_CONFIG.normal;
+    let currentTotalScore = 22;
+    let isSpeaking = false;
+    let voiceRunId = 0;
+    let selectedPhotoSource = "s1";
+    let customPhotoDataUrl = "";
+    let customPhotoLabel = "";
+    let siteCheckTimer = null;
+
+    function showSvgPhoto(svgMarkup, captionText, badgeText, badgeColor) {
+      if (customPhotoDataUrl && customPhotoDataUrl.startsWith("blob:")) URL.revokeObjectURL(customPhotoDataUrl);
+      customPhotoDataUrl = "";
+      customPhotoLabel = "";
+      const imgEl = document.getElementById("uploadedPhotoImg");
+      const svgEl = document.getElementById("samplePhotoSvg");
+      imgEl.classList.remove("visible");
+      imgEl.removeAttribute("src");
+      svgEl.classList.remove("hidden");
+      svgEl.innerHTML = svgMarkup;
+      document.getElementById("photoCaptionText").textContent = captionText;
+      const badgeEl = document.getElementById("photoBadgeText");
+      badgeEl.textContent = badgeText;
+      badgeEl.style.color = badgeColor;
+    }
+
+    function useSamplePhoto(sampleId) {
+      const sample = SAMPLE_PHOTOS[sampleId];
+      if (!sample) return;
+      selectedPhotoSource = sampleId;
+      showSvgPhoto(sample.svgHtml, sample.caption, sample.badge, sample.badgeColor);
+      document.getElementById("siteDiagStatus").textContent = "미리보기 선택됨";
+      document.getElementById("siteDiagScoreBadge").textContent = "확인 대기";
+      document.getElementById("siteDiagProblem").textContent = `${sample.caption}이 준비되었습니다.`;
+      document.getElementById("siteDiagAction").textContent = "'AI 현장 확인' 버튼을 누르면 1초 분석 후 진단 결과를 보여줍니다.";
+    }
+
+    function handlePhotoFile(event, sourceTitle) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (event && event.target) event.target.value = "";
+      if (!file) {
+        // 카메라 권한 거절·촬영 취소: 화면은 그대로 두고 체험 버튼 안내
+        document.getElementById("siteDiagStatus").textContent = "사진이 선택되지 않았어요";
+        document.getElementById("siteDiagScoreBadge").textContent = "확인 전";
+        document.getElementById("siteDiagProblem").textContent = "카메라 권한을 거절했거나 촬영을 취소한 것 같아요.";
+        document.getElementById("siteDiagAction").textContent = "'예시 현장 사진 1·2 체험' 버튼으로 바로 확인해 보세요. 카메라는 휴대폰 설정 > 브라우저 > 카메라에서 다시 허용할 수 있어요.";
+        return;
+      }
+      if (file.type && !file.type.startsWith("image/")) {
+        document.getElementById("siteDiagStatus").textContent = "사진 파일이 아니에요";
+        document.getElementById("siteDiagProblem").textContent = `'${file.name}'은 사진으로 열 수 없어요.`;
+        document.getElementById("siteDiagAction").textContent = "사진(jpg·png)을 고르거나 예시 현장 사진 체험 버튼을 눌러 보세요.";
+        return;
+      }
+      // 큰 휴대폰 사진도 빠르게: 파일을 통째로 읽지 않고 임시 주소로 미리보기
+      if (customPhotoDataUrl && customPhotoDataUrl.startsWith("blob:")) URL.revokeObjectURL(customPhotoDataUrl);
+      {
+        customPhotoDataUrl = URL.createObjectURL(file);
+        customPhotoLabel = `${sourceTitle}: ${file.name}`;
+        selectedPhotoSource = "custom";
+        const svgEl = document.getElementById("samplePhotoSvg");
+        const imgEl = document.getElementById("uploadedPhotoImg");
+        imgEl.onerror = () => {
+          imgEl.classList.remove("visible");
+          svgEl.classList.remove("hidden");
+          document.getElementById("photoBadgeText").textContent = "미리보기 불가";
+          document.getElementById("siteDiagAction").textContent = "이 사진 형식은 미리보기가 안 돼요. 그래도 'AI 현장 확인'은 누를 수 있어요.";
+        };
+        svgEl.classList.add("hidden");
+        imgEl.src = customPhotoDataUrl;
+        imgEl.classList.add("visible");
+        document.getElementById("photoCaptionText").textContent = customPhotoLabel;
+        const badgeEl = document.getElementById("photoBadgeText");
+        badgeEl.textContent = "사진 준비됨";
+        badgeEl.style.color = "var(--ok-dark)";
+
+        document.getElementById("siteDiagStatus").textContent = "사진 미리보기 완료";
+        document.getElementById("siteDiagScoreBadge").textContent = "확인 대기";
+        document.getElementById("siteDiagProblem").textContent = `'${file.name}' 사진이 올라왔습니다.`;
+        document.getElementById("siteDiagAction").textContent = "'AI 현장 확인' 버튼을 눌러 1초 현장 분석을 실행해 보세요.";
+      }
+    }
+
+    function runAiSiteCheck() {
+      const btn = document.getElementById("aiSiteCheckBtn");
+      const statusEl = document.getElementById("siteDiagStatus");
+      const badgeEl = document.getElementById("siteDiagScoreBadge");
+      const probEl = document.getElementById("siteDiagProblem");
+      const actEl = document.getElementById("siteDiagAction");
+
+      if (siteCheckTimer) {
+        clearTimeout(siteCheckTimer);
+      }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ AI 현장 분석 중 (1초)...";
+      statusEl.textContent = "현장 사진 분석 중...";
+      badgeEl.textContent = "분석 중";
+      probEl.textContent = "계단·경사·대기 혼잡과 신체 부담 요소를 살피는 중입니다.";
+      actEl.textContent = "잠시만 기다려 주세요.";
+
+      siteCheckTimer = setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = "🔍 AI 현장 확인";
+
+        if (selectedPhotoSource === "s2") {
+          const s2 = SAMPLE_PHOTOS.s2;
+          document.getElementById("sStairs").value = s2.stairs;
+          document.getElementById("sWait").value = s2.wait;
+          recalculateLive();
+          statusEl.textContent = `현장 분석 완료 (${currentTier.label})`;
+          badgeEl.textContent = `종합 ${currentTotalScore}점`;
+          probEl.textContent = s2.problem;
+          actEl.textContent = s2.action;
+        } else if (selectedPhotoSource === "custom") {
+          const curStairs = Number(document.getElementById("sStairs").value);
+          const nextStairs = Math.min(100, Math.max(curStairs, 60));
+          document.getElementById("sStairs").value = nextStairs;
+          recalculateLive();
+          statusEl.textContent = `현장 분석 완료 (${currentTier.label})`;
+          badgeEl.textContent = `종합 ${currentTotalScore}점`;
+          probEl.textContent = `현장 진단(${customPhotoLabel}): 보행·환승 구간의 계단 및 피로 부담(${nextStairs}%)이 감지되었습니다.`;
+          actEl.textContent = "행동 안내: 급한 걸음을 피하고 승강기·평탄 동선과 1분 호흡·허리 이완을 병행하세요.";
+        } else {
+          const s1 = SAMPLE_PHOTOS.s1;
+          document.getElementById("sStairs").value = s1.stairs;
+          document.getElementById("sWait").value = s1.wait;
+          recalculateLive();
+          statusEl.textContent = `현장 분석 완료 (${currentTier.label})`;
+          badgeEl.textContent = `종합 ${currentTotalScore}점`;
+          probEl.textContent = s1.problem;
+          actEl.textContent = s1.action;
+        }
+      }, 1000);
+    }
+
+    function getActiveOrigin() {
+      return ORIGIN_PROFILES[currentOriginKey] || ORIGIN_PROFILES.parktel;
+    }
+
+    function getActiveRouteData() {
+      const origin = getActiveOrigin();
+      return origin.routes[currentRouteKey] || origin.routes.r1;
+    }
+
+    function getTier(score) {
+      if (score < 40) return TIER_CONFIG.normal;
+      if (score < 70) return TIER_CONFIG.caution;
+      return TIER_CONFIG.urgent;
+    }
+
+    function setMode(mode) {
+      const p = PRESETS[mode];
+      if (!p) return;
+      document.getElementById("sFatigue").value = p.fatigue;
+      document.getElementById("sStairs").value = p.stairs;
+      document.getElementById("sWait").value = p.wait;
+      document.getElementById("sEnv").value = p.env;
+      recalculateLive();
+    }
+
+    function applyOriginProfile(originKey, customStatusText) {
+      const profile = ORIGIN_PROFILES[originKey];
+      if (!profile) return;
+      currentOriginKey = originKey;
+      selectedPointIdx = 1;
+
+      document.getElementById("sFatigue").value = profile.suggested.fatigue;
+      document.getElementById("sStairs").value = profile.suggested.stairs;
+      document.getElementById("sWait").value = profile.suggested.wait;
+      document.getElementById("sEnv").value = profile.suggested.env;
+
+      document.getElementById("phoneRouteCaption").textContent = profile.caption;
+      document.getElementById("mapPanelTitle").textContent =
+        `가상 귀가 경로 비교 지도 (${profile.originFull} → 광화문)`;
+      document.getElementById("flowDirectionLabel").textContent =
+        `${profile.originFull} → 광화문 흐름`;
+      document.getElementById("flowStartNode").textContent = profile.originFull;
+
+      document.getElementById("rTab1Name").textContent = profile.routes.r1.tabName;
+      document.getElementById("rTab2Name").textContent = profile.routes.r2.tabName;
+      document.getElementById("rTab3Name").textContent = profile.routes.r3.tabName;
+
+      document.getElementById("locMsg").textContent = customStatusText || profile.statusNote;
+      syncRouteCardDetails();
+      recalculateLive();
+    }
+
+    function locateUserPosition() {
+      const locEl = document.getElementById("locMsg");
+      const gpsBtn = document.getElementById("gpsBtn");
+
+      if (!("geolocation" in navigator)) {
+        locEl.textContent = "이 브라우저는 위치 기능을 지원하지 않습니다. 오른쪽 '가상 위치(동서울터미널)로 체험하기'를 눌러보세요.";
+        return;
+      }
+
+      if (window.isSecureContext === false) {
+        locEl.textContent = "보안 주소(https)가 아니라서 위치를 쓸 수 없어요. '가상 위치(동서울터미널)로 체험하기'를 눌러보세요.";
+        return;
+      }
+
+      gpsBtn.disabled = true;
+      gpsBtn.textContent = "📍 위치 확인 중...";
+      locEl.textContent = "현재 위치를 확인하고 있습니다... 권한 창이 뜨면 '허용'을 눌러 주세요.";
+
+      // 권한 창을 닫기만 하고 답하지 않으면 브라우저가 아무 신호도 주지 않으므로 12초 뒤 버튼을 되살림
+      let settled = false;
+      const watchdog = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        gpsBtn.disabled = false;
+        gpsBtn.textContent = "📍 내 위치 확인";
+        locEl.textContent = "위치 응답이 없어요. 권한 창이 닫혔거나 카카오톡 같은 앱 안 브라우저일 수 있어요. '가상 위치(동서울터미널)로 체험하기'를 눌러보세요.";
+      }, 12000);
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(watchdog);
+          gpsBtn.disabled = false;
+          gpsBtn.textContent = "📍 내 위치 확인";
+          const lat = pos.coords.latitude.toFixed(4);
+          const lng = pos.coords.longitude.toFixed(4);
+          applyOriginProfile(
+            "gps",
+            `내 위치 확인 완료 (위도 ${lat}, 경도 ${lng}) · 광화문 방향 경로와 분석에 반영했습니다.`
+          );
+        },
+        (err) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(watchdog);
+          gpsBtn.disabled = false;
+          gpsBtn.textContent = "📍 내 위치 확인";
+          const reason =
+            err && err.code === 1
+              ? "위치 권한이 꺼져 있거나 거절되었습니다. (다시 켜기: 휴대폰 설정 > 브라우저 > 위치)"
+              : "실내 환경 등으로 현재 위치를 잡지 못했습니다.";
+          locEl.textContent = `${reason} '가상 위치(동서울터미널)로 체험하기' 버튼을 눌러 바로 시연해 보세요.`;
+        },
+        { enableHighAccuracy: false, timeout: 6000, maximumAge: 30000 }
+      );
+    }
+
+    function useDongseoulDemo() {
+      applyOriginProfile(
+        "dongseoul",
+        "가상 위치(동서울터미널) 적용됨 · 광화문 귀가 경로 3가지와 피로·대기 분석이 갱신되었습니다."
+      );
+    }
+
+    function recalculateLive() {
+      const fatigue = Number(document.getElementById("sFatigue").value);
+      const stairs = Number(document.getElementById("sStairs").value);
+      const waitMin = Number(document.getElementById("sWait").value);
+      const env = Number(document.getElementById("sEnv").value);
+
+      const waitScore = Math.round((waitMin / 20) * 100);
+      const cFatigue = fatigue * 0.35;
+      const cStairs = stairs * 0.25;
+      const cWait = waitScore * 0.25;
+      const cEnv = env * 0.15;
+      const total = Math.round(cFatigue + cStairs + cWait + cEnv);
+
+      currentTotalScore = total;
+      const tier = getTier(total);
+      currentTier = tier;
+
+      // 상단 상황 버튼 하이라이트 동기화
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.mode === tier.key);
+      });
+
+      // 슬라이더 값 표시
+      document.getElementById("vFatigue").textContent = `${fatigue}%`;
+      document.getElementById("vStairs").textContent = `${stairs}%`;
+      document.getElementById("vWait").textContent = `${waitMin}분`;
+      document.getElementById("vEnv").textContent = `${env}%`;
+
+      // 4대 요소 막대 및 점수 표시
+      paintBar("barFatigue", fatigue, tier.color);
+      paintBar("barStairs", stairs, tier.color);
+      paintBar("barWait", waitScore, tier.color);
+      paintBar("barEnv", env, tier.color);
+
+      document.getElementById("mFatigueVal").textContent = `${fatigue} / 100점`;
+      document.getElementById("mFatiguePts").textContent = `${cFatigue.toFixed(1)}점`;
+      document.getElementById("mStairsVal").textContent = `${stairs} / 100점`;
+      document.getElementById("mStairsPts").textContent = `${cStairs.toFixed(1)}점`;
+      document.getElementById("mWaitVal").textContent = `${waitMin}분 (${waitScore}점)`;
+      document.getElementById("mWaitPts").textContent = `${cWait.toFixed(1)}점`;
+      document.getElementById("mEnvVal").textContent = `${env} / 100점`;
+      document.getElementById("mEnvPts").textContent = `${cEnv.toFixed(1)}점`;
+
+      // 배지 & 종합 점수 pill 동기화
+      const formulaPill = document.getElementById("totalFormulaPill");
+      formulaPill.textContent = `종합 ${total}점 (${tier.label})`;
+      setToneClass(formulaPill, tier.toneClass);
+
+      // 왼쪽 시민 앱 화면 연동 (상태 배지 안심/주의/위험 + 행동 3가지)
+      const scoreBox = document.getElementById("scoreBox");
+      scoreBox.classList.remove("mode-normal", "mode-caution", "mode-urgent");
+      scoreBox.classList.add(tier.boxClass);
+
+      document.getElementById("scoreNum").textContent = String(total);
+      document.getElementById("statusPill").textContent = tier.label;
+      document.getElementById("actionStageLabel").textContent = `${tier.label} 단계 안내`;
+      document.getElementById("scoreSummary").textContent =
+        `종합 ${total}점(${tier.label}) · ${tier.summary}`;
+
+      document.getElementById("act1Title").textContent = tier.actions[0][0];
+      document.getElementById("act1Desc").textContent = tier.actions[0][1];
+      document.getElementById("act2Title").textContent = tier.actions[1][0];
+      document.getElementById("act2Desc").textContent = tier.actions[1][1];
+      document.getElementById("act3Title").textContent = tier.actions[2][0];
+      document.getElementById("act3Desc").textContent = tier.actions[2][1];
+
+      // 오른쪽 지도 & 흐름 카드 상태/색상 동기화
+      const mapBadge = document.getElementById("mapRouteBadge");
+      const routeNo = currentRouteKey === "r1" ? "경로 1" : currentRouteKey === "r2" ? "경로 2" : "경로 3";
+      mapBadge.textContent = `${routeNo} · ${tier.label} (${total}점)`;
+      setToneClass(mapBadge, tier.toneClass);
+
+      const liveStatusLbl = document.getElementById("mapLiveStatusLabel");
+      liveStatusLbl.textContent = `${tier.label} · ${total}점`;
+      liveStatusLbl.style.color = tier.color;
+
+      document.getElementById("rStatLoad").textContent = `${tier.label} (${total}점)`;
+
+      const routeTag = document.getElementById("routeTag");
+      routeTag.textContent = `현재 판정: ${tier.label} · ${total}점`;
+      setToneClass(routeTag, tier.toneClass);
+
+      const flowCard = document.getElementById("flowCard");
+      flowCard.classList.remove("tone-normal", "tone-caution", "tone-urgent");
+      flowCard.classList.add(tier.toneClass);
+
+      const activeOrigin = getActiveOrigin();
+      document.getElementById("routeLoad").textContent = `${tier.label} 단계 (${total}점)`;
+      document.getElementById("midNode").textContent = tier.midNode;
+      document.getElementById("routeText").textContent =
+        `출발지 '${activeOrigin.originFull}' 기준 종합 ${total}점(${tier.label})입니다. 피로 ${fatigue}%, 계단·승강기 ${stairs}%, 대기 ${waitMin}분(${waitScore}점), 날씨·일정 ${env}%가 반영되었습니다.`;
+
+      document.getElementById("reasonList").innerHTML = `
+        <li>누적 신체 피로도 ${fatigue}점 × 35% = <strong>${cFatigue.toFixed(1)}점</strong> · 계단·경사 ${stairs}점 × 25% = <strong>${cStairs.toFixed(1)}점</strong></li>
+        <li>환승·대기 ${waitMin}분(${waitScore}점) × 25% = <strong>${cWait.toFixed(1)}점</strong> · 날씨·일정 ${env}점 × 15% = <strong>${cEnv.toFixed(1)}점</strong></li>
+      `;
+
+      document.getElementById("chipRow").innerHTML = tier.chips
+        .map((c) => `<span class="chip">${c}</span>`)
+        .join("");
+
+      renderVectorMap(currentRouteKey, selectedPointIdx);
+    }
+
+    function setToneClass(el, toneClass) {
+      el.classList.remove("tone-normal", "tone-caution", "tone-urgent");
+      el.classList.add(toneClass);
+    }
+
+    function paintBar(id, pct, color) {
+      const el = document.getElementById(id);
+      el.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      el.style.backgroundColor = color;
+    }
+
+    function renderVectorMap(routeKey, pointIdx) {
+      const route = getActiveOrigin().routes[routeKey] || getActiveOrigin().routes.r1;
+      if (!route) return;
+      const idx = typeof pointIdx === "number" ? pointIdx : selectedPointIdx;
+      selectedPointIdx = idx;
+      const activeColor = currentTier ? currentTier.color : "#0d9488";
+
+      document.getElementById("ghostRouteA").setAttribute("d", route.ghostA);
+      document.getElementById("ghostRouteB").setAttribute("d", route.ghostB);
+      const activeLine = document.getElementById("activeRouteLine");
+      activeLine.setAttribute("d", route.activePath);
+      activeLine.setAttribute("stroke", activeColor);
+
+      const group = document.getElementById("mapMarkersGroup");
+      group.innerHTML = route.points.map((pt, i) => {
+        const isSelected = i === idx;
+        const isTerminal = i === 0 || i === route.points.length - 1;
+        const fill = isSelected ? "#0f172a" : (isTerminal ? activeColor : "#ffffff");
+        const radius = isSelected ? 8.5 : (isTerminal ? 7 : 6);
+        const textColor = isSelected ? "#0f172a" : "#334155";
+        const fontWeight = isSelected ? "800" : "700";
+
+        return `
+          <g class="map-node-hit" onclick="focusWaypoint(${i})">
+            <circle cx="${pt.x}" cy="${pt.y}" r="${radius + 4}" fill="${activeColor}" opacity="${isSelected ? "0.24" : "0.08"}" />
+            <circle cx="${pt.x}" cy="${pt.y}" r="${radius}" fill="${fill}" stroke="${activeColor}" stroke-width="2.5" />
+            <text x="${pt.x + pt.dx}" y="${pt.y + pt.dy}" text-anchor="middle" font-size="11" font-weight="${fontWeight}" fill="${textColor}">${pt.short}</text>
+          </g>
+        `;
+      }).join("");
+
+      const activePt = route.points[idx] || route.points[0];
+      document.getElementById("mapSelectedPointText").textContent =
+        `지점 클릭: ${activePt.name} — ${activePt.info}`;
+
+      document.getElementById("rWaypoints").innerHTML = route.points.map((pt, i) => `
+        <li>
+          <button type="button" class="waypoint-btn ${i === idx ? "selected-wp" : ""}" onclick="focusWaypoint(${i})">
+            ${pt.name} — ${pt.info}
+          </button>
+        </li>
+      `).join("");
+    }
+
+    function syncRouteCardDetails() {
+      const route = getActiveRouteData();
+      if (!route) return;
+      document.getElementById("rDetailTitle").textContent = route.title;
+      document.getElementById("rDetailDesc").textContent = route.desc;
+      document.getElementById("rStatTime").textContent = route.time;
+      document.getElementById("rStatStairs").textContent = route.stairs;
+      document.getElementById("rStatWait").textContent = route.wait;
+    }
+
+    function selectRoute(routeKey) {
+      const route = getActiveOrigin().routes[routeKey];
+      if (!route) return;
+      currentRouteKey = routeKey;
+      selectedPointIdx = 1;
+
+      const tabIdMap = { r1: "rTab1", r2: "rTab2", r3: "rTab3" };
+      document.querySelectorAll(".route-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.id === tabIdMap[routeKey]);
+      });
+
+      syncRouteCardDetails();
+      recalculateLive();
+    }
+
+    function focusWaypoint(idx) {
+      renderVectorMap(currentRouteKey, idx);
+    }
+
+    function stepFatigue() {
+      cycleIndex = (cycleIndex + 1) % fatigueCycle.length;
+      const val = fatigueCycle[cycleIndex];
+      document.getElementById("sFatigue").value = val;
+      recalculateLive();
+      const label = val === 25 ? "가벼움(25%)" : val === 65 ? "보통(65%)" : "무거움(90%)";
+      document.getElementById("voiceMsg").textContent = `내 피로도를 '${label}'로 맞췄습니다. (${currentTier.label} · ${currentTotalScore}점)`;
+    }
+
+    function setVoiceButtonState(speaking) {
+      isSpeaking = speaking;
+      const btn = document.getElementById("voiceToggleBtn");
+      if (!btn) return;
+      if (speaking) {
+        btn.textContent = "⏹ 멈추기";
+        btn.classList.add("speaking");
+      } else {
+        btn.textContent = "🔊 음성으로 안내 듣기";
+        btn.classList.remove("speaking");
+      }
+    }
+
+    function buildKoreanGuidanceScript() {
+      const score = document.getElementById("scoreNum").textContent;
+      const pill = document.getElementById("statusPill").textContent;
+      const a1Title = document.getElementById("act1Title").textContent;
+      const a1Desc = document.getElementById("act1Desc").textContent;
+      const a2Title = document.getElementById("act2Title").textContent;
+      const a2Desc = document.getElementById("act2Desc").textContent;
+      const a3Title = document.getElementById("act3Title").textContent;
+      const a3Desc = document.getElementById("act3Desc").textContent;
+
+      return [
+        `현재 숨고르길 피로 부담 점수는 100점 만점에 ${score}점이며, ${pill} 단계입니다.`,
+        `첫 번째 행동 안내입니다. ${a1Title}. ${a1Desc}`,
+        `두 번째 행동 안내입니다. ${a2Title}. ${a2Desc}`,
+        `세 번째 행동 안내입니다. ${a3Title}. ${a3Desc}`
+      ];
+    }
+
+    function pickKoreanVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return (
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("ko")) ||
+        null
+      );
+    }
+
+    function toggleVoiceGuidance() {
+      const msgEl = document.getElementById("voiceMsg");
+
+      if (!("speechSynthesis" in window)) {
+        msgEl.textContent = "이 브라우저에서는 음성 합성을 지원하지 않습니다.";
+        return;
+      }
+
+      if (isSpeaking || window.speechSynthesis.speaking) {
+        voiceRunId++;
+        window.speechSynthesis.cancel();
+        setVoiceButtonState(false);
+        msgEl.textContent = "음성 안내를 멈췄습니다.";
+        return;
+      }
+
+      // 아이폰은 speak 직전 cancel 하면 소리가 안 나는 경우가 있어, 남은 대기열이 있을 때만 비움
+      if (window.speechSynthesis.pending) window.speechSynthesis.cancel();
+
+      // 안드로이드 크롬은 긴 문장을 15초쯤에서 끊으므로 문장별로 나눠 읽음
+      const sentences = buildKoreanGuidanceScript();
+      const koVoice = pickKoreanVoice();
+      let started = false;
+      const runId = ++voiceRunId;
+
+      sentences.forEach((text, i) => {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "ko-KR";
+        utter.rate = 0.94;
+        utter.pitch = 1.0;
+        if (koVoice) utter.voice = koVoice;
+
+        utter.onstart = () => {
+          if (runId !== voiceRunId) return;
+          started = true;
+          setVoiceButtonState(true);
+          msgEl.textContent = `한국어 음성으로 ${currentTier.label} 단계(${currentTotalScore}점) 행동 안내를 읽고 있습니다... (${i + 1}/${sentences.length})`;
+        };
+        if (i === sentences.length - 1) {
+          utter.onend = () => {
+            if (runId !== voiceRunId) return;
+            setVoiceButtonState(false);
+            msgEl.textContent = "행동 안내 읽기를 마쳤습니다.";
+          };
+        }
+        utter.onerror = (ev) => {
+          if (runId !== voiceRunId) return;
+          voiceRunId++;
+          setVoiceButtonState(false);
+          if (ev && (ev.error === "interrupted" || ev.error === "canceled")) {
+            msgEl.textContent = "음성 안내를 멈췄습니다.";
+          } else if (ev && ev.error === "not-allowed") {
+            msgEl.textContent = "브라우저가 음성 재생을 막았어요. 버튼을 한 번 더 눌러 주세요. 화면의 행동 3가지는 그대로 볼 수 있어요.";
+          } else {
+            msgEl.textContent = "음성이 나오지 않았어요. 무음 모드와 소리 크기를 확인해 주세요. 화면의 행동 3가지는 그대로 볼 수 있어요.";
+          }
+        };
+        window.speechSynthesis.speak(utter);
+      });
+
+      setVoiceButtonState(true);
+      msgEl.textContent = "음성 안내를 준비하고 있습니다...";
+
+      // 소리가 전혀 시작되지 않으면(무음 모드·앱 안 브라우저 등) 4초 뒤 버튼을 원래대로
+      setTimeout(() => {
+        if (started || runId !== voiceRunId) return;
+        voiceRunId++;
+        window.speechSynthesis.cancel();
+        setVoiceButtonState(false);
+        msgEl.textContent = "이 기기에서는 음성이 시작되지 않았어요. 무음 모드를 끄거나 크롬·사파리로 열어 보세요. 화면의 행동 3가지는 그대로 볼 수 있어요.";
+      }, 4000);
+    }
+
+    if ("speechSynthesis" in window && typeof window.speechSynthesis.addEventListener === "function") {
+      window.speechSynthesis.addEventListener("voiceschanged", () => {
+        pickKoreanVoice();
+      });
+    }
+
+    function setMobileView(view) {
+      const grid = document.getElementById("mainGrid");
+      const appBtn = document.getElementById("mTabApp");
+      const dashBtn = document.getElementById("mTabDash");
+      const isDash = view === "dash";
+
+      grid.classList.toggle("view-app", !isDash);
+      grid.classList.toggle("view-dash", isDash);
+      appBtn.classList.toggle("active", !isDash);
+      dashBtn.classList.toggle("active", isDash);
+      appBtn.setAttribute("aria-selected", String(!isDash));
+      dashBtn.setAttribute("aria-selected", String(isDash));
+    }
+
+    syncRouteCardDetails();
+    recalculateLive();
+  </script>
+</body>
+</html>
